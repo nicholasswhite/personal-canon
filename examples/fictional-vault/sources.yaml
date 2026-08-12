@@ -1,0 +1,30 @@
+schema_version: 1
+sources:
+  - source_id: src_demo_owner_001
+    source_type: owner_entry
+    observed_at: 2026-01-10T10:00:00Z
+    location: local://fictional/owner-entry/001
+    content_digest: sha256:fictional-owner-entry-001
+    retention: owner_controlled
+    notes: Fictional source created for the public example.
+  - source_id: src_demo_archive_001
+    source_type: archive
+    observed_at: 2024-06-20T12:00:00Z
+    location: local://fictional/archive/001
+    content_digest: sha256:fictional-archive-001
+    retention: owner_controlled
+    notes: Fictional source created for historical-state testing.
+  - source_id: src_demo_project_001
+    source_type: project_note
+    observed_at: 2026-02-03T09:15:00Z
+    location: local://fictional/project-note/001
+    content_digest: sha256:fictional-project-note-001
+    retention: owner_controlled
+    notes: Fictional source for project-specific tests.
+  - source_id: src_demo_observation_001
+    source_type: observation
+    observed_at: 2026-02-04T15:45:00Z
+    location: local://fictional/observation/001
+    content_digest: sha256:fictional-observation-001
+    retention: owner_controlled
+    notes: Fictional source for uncertainty testing.

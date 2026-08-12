@@ -1,0 +1,37 @@
+# Python build and test output
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Nicapedia private/control-plane data (must live outside this repository)
+.nicapedia-runtime/
+runtime/
+private-vault/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*-wal
+*-shm
+*-journal
+*.token
+*.secret
+.env
+
+# Generated local bridge credentials are forbidden; descriptors are non-secret.
+.nicapedia/credentials*
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

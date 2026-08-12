@@ -1,0 +1,5 @@
+schema_version = 1
+project_id = "prj_fictional_example"
+endpoint = "http://127.0.0.1:8765"
+
+# Non-secret and non-authoritative. A generated real descriptor has a random ID.
