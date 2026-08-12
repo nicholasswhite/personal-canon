@@ -12,11 +12,12 @@ examples, documentation, CI, and release tooling. The original local handoff
 and its three loose artifacts remain excluded through `.git/info/exclude` and
 the build configuration; they are neither source inputs nor release content.
 
-Local gates are recorded in `VERIFICATION.md`: 131 tests passed with two
+Final local gates are recorded in `VERIFICATION.md`: 131 tests passed with two
 platform-appropriate skips, strict mypy and Ruff passed, branch-aware coverage
 was 82%, the fictional Alpha/Beta acceptance scenario passed, and both renamed
-release archives passed privacy/runtime-path inspection. The final verification
-commit must add clean-clone evidence before publication.
+release archives passed privacy/runtime-path inspection. A separate fresh clone
+and fresh external Python 3.12 environment reproduced the complete gates
+without the local handoff or any private deployment state.
 
 ## Implemented architecture
 
@@ -78,11 +79,12 @@ deferred.
   voice/avatar features, GUI, and incremental indexing;
 - sealed one-time interactive grants.
 
-The owner approved the Personal Canon name and public GitHub publication. The
-intended repository is `https://github.com/nicholasswhite/personal-canon` under
-the intentionally public account identity recorded in package metadata. The
-public-repository push is authorized after the committed clean-clone gates pass;
-package registries, tags, and GitHub Releases remain outside this authorization.
+The owner approved the Personal Canon name and public GitHub publication at
+`https://github.com/nicholasswhite/personal-canon`, under the intentionally
+public account identity recorded in package metadata. Package registries, tags,
+and GitHub Releases remain outside this authorization. Derive the live remote
+and workflow state with `git remote -v` and `gh run list` rather than relying on
+this point-in-time handoff.
 
 Version 0.1 is a clean pre-release identity transition. Earlier development
 runtime databases and gateway tokens are intentionally unsupported; initialize

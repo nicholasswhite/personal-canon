@@ -1,10 +1,9 @@
 # Verification record
 
-Renamed-tree verification was performed on 2026-08-12 before the intentional
-rename commit. This record intentionally omits user-specific paths,
-credentials, query bodies, and temporary project IDs. A clean-clone run from
-the committed rename is required before publication and will replace this
-paragraph in the verification follow-up commit.
+Final local verification was performed on 2026-08-12 from the committed,
+renamed tree. This record intentionally omits user-specific paths, credentials,
+query bodies, and temporary project IDs. The current commit identifier is
+derived at handoff time with Git and is not embedded in documentation.
 
 ## Verified environment
 
@@ -69,7 +68,7 @@ the configured pip index.
 ## Clean-clone reproduction
 
 After the rename commit, a second new temporary checkout and external virtual
-environment will run this path-neutral PowerShell sequence:
+environment ran this path-neutral PowerShell sequence:
 
 ```powershell
 $CloneRoot = Join-Path ([IO.Path]::GetTempPath()) "personal-canon-clone-20260812"
@@ -92,8 +91,12 @@ Push-Location $CloneRoot
 Pop-Location
 ```
 
-Definitive results from this sequence are intentionally pending the rename
-commit. Publication must not proceed until they are recorded here.
+The clone contained only committed files and began clean. Results reproduced
+the primary run: `131 passed, 2 skipped`; Ruff and strict mypy passed; coverage
+remained 82%; the Alpha/Beta acceptance scenario passed; public hygiene
+inspected 69 files; and the 31-entry wheel and 70-entry source archive passed
+inspection. No local handoff or private deployment state was available in the
+clone.
 
 ## End-to-end acceptance
 
@@ -162,7 +165,7 @@ Results:
 - `personal_canon-0.1.0.tar.gz` and
   `personal_canon-0.1.0-py3-none-any.whl` built successfully;
 - archive inspection rejected unsafe paths by policy and confirmed that the
-  31-entry wheel and 69-entry source archive contained no local handoff,
+  31-entry wheel and 70-entry source archive contained no local handoff,
   runtime, vault, database, sidecar, token, secret, or path-traversal entry.
 - a second runtime-only virtual environment installed the built wheel and its
   sole runtime dependency, passed `pip check`, and launched both entry points.
@@ -179,8 +182,8 @@ git status --short --ignored
 
 The hygiene scan passed with owner-specific forbidden terms supplied through
 `PERSONAL_CANON_FORBIDDEN_TERMS` (the terms are intentionally not recorded here).
-It inspected the tracked and prospective renamed tree. Git ignore checks
-matched the local handoff, loose handoff artifacts, databases,
+It inspected 69 committed public files. Git ignore checks matched the local
+handoff, loose handoff artifacts, databases,
 WAL/SHM sidecars, caches, and virtual environments. No generated runtime,
 vault, credential, token, database, index, audit, build output, or handoff file
 is tracked. Every tracked example is explicitly fictional.
@@ -188,6 +191,19 @@ is tracked. Every tracked example is explicitly fictional.
 GitHub Actions is configured for Ubuntu and Windows on Python 3.11 through 3.14 and
 runs tests, Ruff, mypy, source hygiene, package build, and artifact inspection.
 The remote workflow is checked separately after publication.
+
+## Dependency review
+
+The built wheel has one runtime dependency, PyYAML 6.0.3, whose installed
+metadata declares the MIT license. Installed development dependencies declare
+MIT, BSD, Apache-2.0, or MPL-2.0 licenses; MPL-2.0 appears only in development
+tooling.
+
+`pip-audit 2.10.1` reported no known vulnerabilities in the exact
+`requirements-dev.lock` set. A separate audit of the upgraded runtime-only
+wheel environment also reported no known dependency vulnerabilities; the local
+unpublished `personal-canon` distribution itself was skipped because it is not
+present in the package index.
 
 ## Security limitation verified, not eliminated
 
