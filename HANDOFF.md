@@ -15,7 +15,9 @@ the build configuration; they are neither source inputs nor release content.
 Final local gates are recorded in `VERIFICATION.md`: 117 tests passed with two
 platform-appropriate skips, strict mypy and Ruff passed, branch-aware coverage
 was 82%, the fictional Alpha/Beta acceptance scenario passed, and both release
-archives passed privacy/runtime-path inspection.
+archives passed privacy/runtime-path inspection. A separate fresh clone and
+fresh external Python 3.12 environment reproduced the complete gates without
+the local handoff or any private deployment state.
 
 ## Implemented architecture
 

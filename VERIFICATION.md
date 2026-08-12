@@ -65,6 +65,39 @@ enabled. Thus the application and test suite require no external network call.
 Dependency installation and isolated package building may resolve packages from
 the configured pip index.
 
+## Clean-clone reproduction
+
+After the implementation commit, a second new temporary checkout and a second
+new external virtual environment were created. The path-neutral equivalent of
+the executed PowerShell transcript is:
+
+```powershell
+$CloneRoot = Join-Path ([IO.Path]::GetTempPath()) "nicapedia-clone-20260812"
+$CloneVenv = Join-Path ([IO.Path]::GetTempPath()) "nicapedia-clone-venv-20260812"
+git clone --no-local (Get-Location) $CloneRoot
+py -3.12 -m venv $CloneVenv
+$ClonePython = Join-Path $CloneVenv "Scripts\python.exe"
+& $ClonePython -m pip install --upgrade pip
+& $ClonePython -m pip install -e "$CloneRoot[dev]" `
+  -c (Join-Path $CloneRoot "requirements-dev.lock")
+& $ClonePython -m pip check
+Push-Location $CloneRoot
+& $ClonePython -m pytest -q
+& $ClonePython -m ruff check .
+& $ClonePython -m mypy src
+& $ClonePython scripts/acceptance_demo.py
+& $ClonePython scripts/public_hygiene.py
+& $ClonePython -m build
+& $ClonePython scripts/inspect_release.py dist
+Pop-Location
+```
+
+The clone contained only committed files and began clean. Results reproduced
+the primary run: `117 passed, 2 skipped`; Ruff and strict mypy passed; the
+Alpha/Beta acceptance scenario passed; public hygiene inspected 68 files; and
+the 31-entry wheel and 69-entry source archive passed inspection. No local
+handoff or private deployment state was available in the clone.
+
 ## End-to-end acceptance
 
 ```powershell
