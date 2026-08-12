@@ -6,15 +6,16 @@ from pathlib import Path
 
 import pytest
 
-import nicapedia.index.builder as builder_module
-from nicapedia.index import (
+import personal_canon.index.builder as builder_module
+from personal_canon.index import (
     INDEX_SCHEMA_VERSION,
     IndexBuildError,
     calculate_vault_digest,
     read_index_metadata,
     rebuild_index,
 )
-from nicapedia.models import (
+from personal_canon.index.schema import INDEX_APPLICATION_ID
+from personal_canon.models import (
     Claim,
     ClaimKind,
     ClaimStatus,
@@ -98,6 +99,9 @@ def test_full_rebuild_is_sorted_and_records_metadata(tmp_path: Path) -> None:
         assert connection.execute("PRAGMA user_version").fetchone() == (
             INDEX_SCHEMA_VERSION,
         )
+        assert connection.execute("PRAGMA application_id").fetchone() == (
+            INDEX_APPLICATION_ID,
+        )
         assert connection.execute(
             "SELECT page_id FROM pages ORDER BY rowid"
         ).fetchall() == [("profile.communication",), ("projects.orbit",)]
@@ -107,6 +111,22 @@ def test_full_rebuild_is_sorted_and_records_metadata(tmp_path: Path) -> None:
         assert connection.execute("SELECT count(*) FROM claim_fts").fetchone() == (2,)
     finally:
         connection.close()
+
+
+def test_metadata_rejects_another_application_identity(tmp_path: Path) -> None:
+    vault = _make_vault(tmp_path)
+    index_path = tmp_path / "runtime" / "index.sqlite3"
+    rebuild_index(
+        vault,
+        index_path,
+        loader=lambda _root: (_page("profile.communication", _claim("clm_001")),),
+        built_at=BUILT_AT,
+    )
+    with sqlite3.connect(index_path) as connection:
+        connection.execute("PRAGMA application_id = 1")
+
+    with pytest.raises(ValueError, match="identity is not supported"):
+        read_index_metadata(index_path)
 
 
 def test_failed_rebuild_preserves_previous_database_bytes(tmp_path: Path) -> None:

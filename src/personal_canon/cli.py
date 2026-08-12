@@ -12,18 +12,18 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, TextIO, cast
 
-from nicapedia.config import Settings, default_runtime_dir, load_settings
-from nicapedia.control import SCHEMA_VERSION as CONTROL_SCHEMA_VERSION
-from nicapedia.control import ControlPlane
-from nicapedia.directive import generate_directive
-from nicapedia.index import calculate_vault_digest, read_index_metadata, rebuild_index
-from nicapedia.paths import canonical_path, discover_engine_root, require_separate
-from nicapedia.policy import Policy
-from nicapedia.projects import normalize_project_root
-from nicapedia.serialization import to_jsonable
-from nicapedia.service import NicapediaService, ReviewStatus
-from nicapedia.util import atomic_write_text
-from nicapedia.vault import load_vault, parse_page
+from personal_canon.config import Settings, default_runtime_dir, load_settings
+from personal_canon.control import SCHEMA_VERSION as CONTROL_SCHEMA_VERSION
+from personal_canon.control import ControlPlane
+from personal_canon.directive import generate_directive
+from personal_canon.index import calculate_vault_digest, read_index_metadata, rebuild_index
+from personal_canon.paths import canonical_path, discover_engine_root, require_separate
+from personal_canon.policy import Policy
+from personal_canon.projects import normalize_project_root
+from personal_canon.serialization import to_jsonable
+from personal_canon.service import PersonalCanonService, ReviewStatus
+from personal_canon.util import atomic_write_text
+from personal_canon.vault import load_vault, parse_page
 
 EMPTY_INDEX_PAGE = """---
 schema_version: 1
@@ -53,7 +53,7 @@ class CommandResult:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="nicapedia",
+        prog="personal-canon",
         description="Local-first, policy-scoped personal context gateway.",
     )
     parser.add_argument(
@@ -98,7 +98,7 @@ def build_parser() -> argparse.ArgumentParser:
     project_register = project_commands.add_parser("register")
     project_register.add_argument("root", type=Path)
     project_register.add_argument(
-        "--purpose", default="Registered local Nicapedia project."
+        "--purpose", default="Registered local Personal Canon project."
     )
     project_register.add_argument("--name", dest="display_name")
     project_register.set_defaults(handler=_cmd_project_register)
@@ -345,7 +345,7 @@ def _cmd_init(arguments: argparse.Namespace) -> object:
     config_file = runtime / "config.toml"
     if config_file.exists() and not force:
         raise FileExistsError(
-            f"Nicapedia is already initialized at {runtime}; pass --force to reconfigure"
+            f"Personal Canon is already initialized at {runtime}; pass --force to reconfigure"
         )
     if config_file.exists():
         existing = load_settings(runtime)
@@ -602,7 +602,7 @@ def _cmd_directive_generate(arguments: argparse.Namespace) -> object:
 
 def _cmd_query(arguments: argparse.Namespace) -> object:
     settings = _settings(arguments)
-    return NicapediaService(settings).query(
+    return PersonalCanonService(settings).query(
         question=cast(str, arguments.question),
         project_root=cast(Path, arguments.project_root),
         scope=cast(str | None, arguments.scope),
@@ -644,7 +644,7 @@ def _strict_json_object(value: str) -> dict[str, object]:
 def _cmd_proposal_submit(arguments: argparse.Namespace) -> object:
     settings = _settings(arguments)
     source_refs = cast(list[str] | None, arguments.source_ref)
-    proposal = NicapediaService(settings).submit_proposal(
+    proposal = PersonalCanonService(settings).submit_proposal(
         project_root=cast(Path, arguments.project_root),
         operation=cast(str, arguments.operation),
         page_id=cast(str | None, arguments.page_id),
@@ -688,7 +688,7 @@ def _cmd_proposal_review(arguments: argparse.Namespace) -> object:
             raise ValueError(
                 f"expected proposal status {expected_status}, found {current.status}"
             )
-    reviewed = NicapediaService(settings).review_proposal(
+    reviewed = PersonalCanonService(settings).review_proposal(
         proposal_id,
         status=status,
         reviewed_by=cast(str, arguments.reviewed_by),
@@ -986,7 +986,7 @@ def _recovery_detail(
 
 
 class _GatewayAdapter:
-    def __init__(self, service: NicapediaService) -> None:
+    def __init__(self, service: PersonalCanonService) -> None:
         self.service = service
 
     def query_by_token(
@@ -1045,10 +1045,10 @@ class _GatewayAdapter:
 
 def _cmd_serve(arguments: argparse.Namespace) -> object:
     # Lazy import keeps ordinary CLI startup independent of the HTTP adapter.
-    from nicapedia.gateway import create_gateway_server
+    from personal_canon.gateway import create_gateway_server
 
     settings = _settings(arguments)
-    adapter = _GatewayAdapter(NicapediaService(settings))
+    adapter = _GatewayAdapter(PersonalCanonService(settings))
     server = create_gateway_server(
         adapter,
         host=cast(str, arguments.host),

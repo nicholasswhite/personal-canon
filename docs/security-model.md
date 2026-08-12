@@ -1,6 +1,6 @@
 # Security and privacy model
 
-Nicapedia enforces least privilege for cooperative local projects and helps
+Personal Canon enforces least privilege for cooperative local projects and helps
 prevent accidental overexposure. It is not a sandbox. Code running under the
 same operating-system account may be able to inspect another process, read
 accessible files, or impersonate a registered path. Strong adversarial
@@ -58,14 +58,14 @@ stack traces are not returned by the gateway.
 ## Operational guidance
 
 - Run the gateway only on loopback for ordinary use.
-- Give project agents `nicapedia-project` or gateway access; reserve the full
-  `nicapedia` command for trusted owner/admin sessions. This reduces accidental
+- Give project agents `personal-canon-project` or gateway access; reserve the full
+  `personal-canon` command for trusted owner/admin sessions. This reduces accidental
   privilege use but does not stop hostile same-user code from invoking it.
 - Revoke projects and rotate their gateway token when a workspace is copied or
   its access is no longer needed.
 - Review proposal sources, confidence, qualifiers, and base revision before
   accepting.
-- Run `nicapedia doctor` before review and backup operations. An interrupted
+- Run `personal-canon doctor` before review and backup operations. An interrupted
   acceptance is reported when a retained recovery pair proves that a candidate
   reached Markdown while its proposal remained open. Stop project access,
   restore that proposal's `.md` backup from the external runtime recovery

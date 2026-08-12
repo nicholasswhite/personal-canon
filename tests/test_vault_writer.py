@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from nicapedia.errors import DuplicateIdentifierError, StaleRevisionError
-from nicapedia.models import Claim, ClaimKind, ClaimStatus, Confidence, Sensitivity
-from nicapedia.vault import append_claim, parse_page, rewrite_page
+from personal_canon.errors import DuplicateIdentifierError, StaleRevisionError
+from personal_canon.models import Claim, ClaimKind, ClaimStatus, Confidence, Sensitivity
+from personal_canon.vault import append_claim, parse_page, rewrite_page
 
 PAGE = """---
 schema_version: 1

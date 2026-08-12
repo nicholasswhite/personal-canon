@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
 
-from nicapedia.config import ConfigurationError, Settings, load_settings
-from nicapedia.paths import path_identity
+from personal_canon.config import (
+    ConfigurationError,
+    Settings,
+    default_runtime_dir,
+    load_settings,
+)
+from personal_canon.paths import path_identity
 
 
 def test_settings_round_trip(tmp_path: Path) -> None:
@@ -51,3 +57,30 @@ def test_settings_reject_nested_runtime(tmp_path: Path) -> None:
 
     with pytest.raises(ConfigurationError, match="physically separate"):
         Settings(vault, vault / "runtime").validate(engine_root=tmp_path / "elsewhere")
+
+
+def test_default_runtime_directory_honors_personal_canon_override(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    override = tmp_path / "configured-runtime"
+    monkeypatch.setenv("PERSONAL_CANON_RUNTIME", str(override))
+
+    assert path_identity(default_runtime_dir(), must_exist=False) == path_identity(
+        override, must_exist=False
+    )
+
+
+def test_default_runtime_directory_uses_personal_canon_platform_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("PERSONAL_CANON_RUNTIME", raising=False)
+    if os.name == "nt":
+        base = tmp_path / "local-app-data"
+        monkeypatch.setenv("LOCALAPPDATA", str(base))
+        expected = base / "Personal Canon"
+    else:
+        expected = Path.home() / ".local" / "share" / "personal-canon"
+
+    assert path_identity(default_runtime_dir(), must_exist=False) == path_identity(
+        expected, must_exist=False
+    )

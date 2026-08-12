@@ -18,28 +18,28 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
-from nicapedia.audit import digest_query
-from nicapedia.config import Settings
-from nicapedia.control import ControlPlane, Proposal, ProposalAuthorizationError
-from nicapedia.errors import NicapediaError, VaultError
-from nicapedia.index import (
+from personal_canon.audit import digest_query
+from personal_canon.config import Settings
+from personal_canon.control import ControlPlane, Proposal, ProposalAuthorizationError
+from personal_canon.errors import PersonalCanonError, VaultError
+from personal_canon.index import (
     SearchResult,
     calculate_vault_digest,
     read_index_metadata,
     rebuild_index,
     search_index,
 )
-from nicapedia.models import Claim, ClaimStatus, SourceRecord, VaultPage
-from nicapedia.policy import PolicyDecision, PolicyError, utc_now, validate_scope
-from nicapedia.projects import Project
-from nicapedia.util import atomic_write_json, new_id
-from nicapedia.vault import append_claim, claim_from_mapping, load_vault, parse_page
+from personal_canon.models import Claim, ClaimStatus, SourceRecord, VaultPage
+from personal_canon.policy import PolicyDecision, PolicyError, utc_now, validate_scope
+from personal_canon.projects import Project
+from personal_canon.util import atomic_write_json, new_id
+from personal_canon.vault import append_claim, claim_from_mapping, load_vault, parse_page
 
 QueryStatus = Literal["ok", "no_authorized_results"]
 ReviewStatus = Literal["accepted", "rejected", "deferred"]
 
 
-class ServiceError(NicapediaError):
+class ServiceError(PersonalCanonError):
     """An application workflow could not be completed safely."""
 
 
@@ -83,7 +83,7 @@ class ProposalSubmission:
     schema_version: int = 1
 
 
-class NicapediaService:
+class PersonalCanonService:
     """Compose the control plane, canonical vault, and disposable index."""
 
     def __init__(
@@ -145,7 +145,7 @@ class NicapediaService:
             )
             return QueryResponse("no_authorized_results")
 
-        # Canonical Markdown can be edited without Nicapedia. Fail closed when
+        # Canonical Markdown can be edited without Personal Canon. Fail closed when
         # the disposable index no longer represents the current vault; an old
         # classification must never survive an owner's restriction/retraction.
         try:
@@ -739,7 +739,7 @@ def _elapsed_ms(started: int) -> int:
 
 
 __all__ = [
-    "NicapediaService",
+    "PersonalCanonService",
     "ProjectAuthenticationError",
     "ProposalApplicationError",
     "ProposalPermissionError",

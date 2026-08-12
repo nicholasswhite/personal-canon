@@ -11,10 +11,10 @@ import yaml
 from yaml.constructor import ConstructorError
 from yaml.nodes import MappingNode
 
-from nicapedia.errors import VaultParseError
-from nicapedia.models import SourceRecord, VaultPage, VaultSnapshot
-from nicapedia.vault.traversal import resolve_vault_path
-from nicapedia.vault.validator import (
+from personal_canon.errors import VaultParseError
+from personal_canon.models import SourceRecord, VaultPage, VaultSnapshot
+from personal_canon.vault.traversal import resolve_vault_path
+from personal_canon.vault.validator import (
     DEFAULT_LIMITS,
     ValidationLimits,
     enforce_metadata_limits,
@@ -272,7 +272,7 @@ def load_vault(
 ) -> VaultSnapshot:
     """Load a complete vault with cross-file duplicate/reference validation."""
 
-    from nicapedia.vault.validator import validate_vault
+    from personal_canon.vault.validator import validate_vault
 
     return validate_vault(Path(root), limits=limits)
 

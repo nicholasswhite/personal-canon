@@ -21,7 +21,7 @@ from typing import Literal
 PathFlavor = Literal["windows", "posix"]
 
 _PROJECT_ID_RE = re.compile(r"^prj_[A-Za-z0-9_-]{16,}$")
-_TOKEN_PREFIX = "ncp_"
+_TOKEN_PREFIX = "pcn_"
 
 
 class ProjectError(ValueError):

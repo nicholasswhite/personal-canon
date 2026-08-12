@@ -1,7 +1,7 @@
 # Vault format, schema version 1
 
 The vault is an ordinary directory of UTF-8 Markdown pages plus one
-`sources.yaml`. Markdown remains canonical and can be edited without Nicapedia.
+`sources.yaml`. Markdown remains canonical and can be edited without Personal Canon.
 Every indexed `.md` page starts with strict YAML front matter delimited by
 `---` lines.
 

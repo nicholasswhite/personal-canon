@@ -15,16 +15,21 @@ from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
 
-from nicapedia.errors import NicapediaError
+from personal_canon.errors import PersonalCanonError
 
-from .schema import INDEX_SCHEMA_VERSION, SENSITIVITY_RANKS, initialize_schema
+from .schema import (
+    INDEX_SCHEMA_VERSION,
+    SENSITIVITY_RANKS,
+    assert_current_schema,
+    initialize_schema,
+)
 
 _SCOPE_PATTERN = re.compile(r"^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*$")
 _MISSING = object()
 _UNSET = object()
 
 
-class IndexBuildError(NicapediaError):
+class IndexBuildError(PersonalCanonError):
     """The vault could not be converted into a valid disposable index."""
 
 
@@ -95,7 +100,7 @@ def rebuild_index(
     existing index intact.
 
     ``loader`` is an injection seam for tests.  In normal operation it defaults
-    to :func:`nicapedia.vault.parser.load_vault`.
+    to :func:`personal_canon.vault.parser.load_vault`.
     """
 
     vault_root = Path(vault_path).expanduser().resolve(strict=True)
@@ -156,6 +161,7 @@ def read_index_metadata(index_path: str | Path) -> dict[str, str]:
     path = Path(index_path).expanduser().resolve(strict=True)
     connection = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)
     try:
+        assert_current_schema(connection)
         rows = connection.execute(
             "SELECT key, value FROM index_metadata ORDER BY key"
         ).fetchall()
@@ -183,7 +189,7 @@ def calculate_vault_digest(
 
 def _default_loader() -> Callable[[Path], object]:
     try:
-        from nicapedia.vault.parser import load_vault
+        from personal_canon.vault.parser import load_vault
     except (ImportError, ModuleNotFoundError) as exc:  # pragma: no cover - integration guard
         raise IndexBuildError("the vault parser is unavailable") from exc
     return load_vault

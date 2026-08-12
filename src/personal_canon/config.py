@@ -7,8 +7,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-from nicapedia.paths import canonical_path, discover_engine_root, require_separate
-from nicapedia.util import atomic_write_text
+from personal_canon.paths import canonical_path, discover_engine_root, require_separate
+from personal_canon.util import atomic_write_text
 
 CONFIG_FILENAME = "config.toml"
 
@@ -18,14 +18,14 @@ class ConfigurationError(ValueError):
 
 
 def default_runtime_dir() -> Path:
-    override = os.environ.get("NICAPEDIA_RUNTIME")
+    override = os.environ.get("PERSONAL_CANON_RUNTIME")
     if override:
         return canonical_path(override)
     if os.name == "nt":
         base = os.environ.get("LOCALAPPDATA")
         if base:
-            return canonical_path(Path(base) / "Nicapedia")
-    return canonical_path(Path.home() / ".local" / "share" / "nicapedia")
+            return canonical_path(Path(base) / "Personal Canon")
+    return canonical_path(Path.home() / ".local" / "share" / "personal-canon")
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,7 +70,8 @@ def load_settings(runtime_path: str | Path | None = None) -> Settings:
     config_file = runtime / CONFIG_FILENAME
     if not config_file.is_file():
         raise ConfigurationError(
-            f"Nicapedia is not initialized at {runtime}. Run 'nicapedia init --vault PATH'."
+            f"Personal Canon is not initialized at {runtime}. "
+            "Run 'personal-canon init --vault PATH'."
         )
     try:
         with config_file.open("rb") as stream:

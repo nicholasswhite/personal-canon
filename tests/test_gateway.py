@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from nicapedia.gateway import (
+from personal_canon.gateway import (
     MAX_REQUEST_BYTES,
     GatewayServer,
     create_gateway_server,
@@ -162,7 +162,7 @@ def json_request(
     path: str,
     body: object,
     *,
-    token: str | None = "ncp_test_token",
+    token: str | None = "pcn_test_token",
     content_type: str = "application/json",
 ) -> tuple[int, dict[str, str], object, bytes]:
     headers = {"Content-Type": content_type}
@@ -221,7 +221,7 @@ def test_query_requires_bearer_and_passes_strict_fields(
     assert headers["content-type"] == "application/json; charset=utf-8"
     assert service.query_calls == [
         {
-            "token": "ncp_test_token",
+            "token": "pcn_test_token",
             "question": body["question"],
             "scope": body["scope"],
             "max_results": 3,
@@ -232,7 +232,7 @@ def test_query_requires_bearer_and_passes_strict_fields(
         host, port, "/v1/query", body, token=None
     )
     assert status == 401
-    assert headers["www-authenticate"].startswith("Bearer")
+    assert headers["www-authenticate"] == 'Bearer realm="personal-canon"'
     assert payload == {
         "error": {
             "code": "authentication_required",
@@ -271,7 +271,7 @@ def test_proposal_endpoint_passes_only_candidate_workflow_fields(
     assert payload == {"status": "pending_review", "proposal_id": "prop_demo_001"}
     assert service.proposal_calls == [
         {
-            "token": "ncp_test_token",
+            "token": "pcn_test_token",
             **body,
             "source_refs": ("src_demo_001",),
         }
@@ -299,7 +299,7 @@ def test_json_and_request_shapes_are_strict(
         "/v1/query",
         body=raw,
         headers={
-            "Authorization": "Bearer ncp_test_token",
+            "Authorization": "Bearer pcn_test_token",
             "Content-Type": "application/json",
         },
     )
@@ -310,7 +310,7 @@ def test_json_and_request_shapes_are_strict(
         {
             "operation": "query",
             "reason_code": expected_code,
-            "token": "ncp_test_token",
+            "token": "pcn_test_token",
         }
     ]
 
@@ -339,7 +339,7 @@ def test_content_type_and_request_size_are_enforced(
         "/v1/query",
         body=b" " * (MAX_REQUEST_BYTES + 1),
         headers={
-            "Authorization": "Bearer ncp_test_token",
+            "Authorization": "Bearer pcn_test_token",
             "Content-Type": "application/json",
         },
     )

@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from nicapedia.paths import canonical_path
-from nicapedia.util import atomic_write_text
+from personal_canon.paths import canonical_path
+from personal_canon.util import atomic_write_text
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,19 +30,19 @@ def generate_directive(
     root = canonical_path(project_root, must_exist=True)
     if not root.is_dir():
         raise ValueError("Project root must be a directory")
-    directive_path = root / "NICAPEDIA.md"
-    descriptor_path = root / ".nicapedia" / "project.toml"
+    directive_path = root / "PERSONAL_CANON.md"
+    descriptor_path = root / ".personal-canon" / "project.toml"
     allowed = _bullets(allow_scopes, "No read scopes are currently granted.")
     denied = _bullets(deny_scopes, "No explicit deny scopes are currently listed.")
     proposals = _bullets(proposal_scopes, "No proposal scopes are currently granted.")
-    directive = f"""# Nicapedia Knowledge Directive
+    directive = f"""# Personal Canon Knowledge Directive
 
 ## Project
 
 - Project ID: `{project_id}`
 - Purpose: {purpose}
 
-Nicapedia access is optional and task-specific. Retrieve personal context only
+Personal Canon access is optional and task-specific. Retrieve personal context only
 when it materially affects the current task.
 
 ## Descriptive policy summary
@@ -59,8 +59,8 @@ Proposal scopes:
 
 {proposals}
 
-This summary is not authoritative. Nicapedia enforces policy from its external
-control directory. Editing this file or `.nicapedia/project.toml` cannot grant
+This summary is not authoritative. Personal Canon enforces policy from its external
+control directory. Editing this file or `.personal-canon/project.toml` cannot grant
 or expand access.
 
 ## Query behavior
@@ -72,7 +72,7 @@ not exist. Do not seek the private vault path or bypass the gateway.
 Example:
 
 ```powershell
-nicapedia-project query --project-root . --scope profile.communication-style `
+personal-canon-project query --project-root . --scope profile.communication-style `
   "What feedback style is relevant?"
 ```
 
@@ -84,7 +84,7 @@ must leave the vault unchanged.
 
 ## Local security limit
 
-Nicapedia enforces least privilege among cooperative projects. It does not
+Personal Canon enforces least privilege among cooperative projects. It does not
 isolate hostile software running as the same operating-system user.
 """
     descriptor = (

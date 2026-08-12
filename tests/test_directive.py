@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nicapedia.directive import generate_directive
+from personal_canon.directive import generate_directive
 
 
 def test_directive_contains_no_secret_or_authority(tmp_path: Path) -> None:
@@ -20,10 +20,12 @@ def test_directive_contains_no_secret_or_authority(tmp_path: Path) -> None:
 
     directive = result.directive_path.read_text(encoding="utf-8")
     descriptor = result.descriptor_path.read_text(encoding="utf-8")
+    assert result.directive_path == project / "PERSONAL_CANON.md"
+    assert result.descriptor_path == project / ".personal-canon" / "project.toml"
     assert "profile.communication-style" in directive
     assert "profile.health" in directive
-    assert "nicapedia-project query" in directive
-    assert "nicapedia query" not in directive
+    assert "personal-canon-project query" in directive
+    assert "personal-canon query" not in directive
     assert "bearer_token =" not in descriptor.casefold()
     assert "allow_scopes" not in descriptor
     assert "profile." not in descriptor

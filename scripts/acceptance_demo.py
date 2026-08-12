@@ -1,4 +1,4 @@
-"""Run the fictional, external-storage Nicapedia acceptance scenario.
+"""Run the fictional, external-storage Personal Canon acceptance scenario.
 
 The script creates one vault, one runtime, and two project roots under a
 temporary system directory.  It prints only booleans and aggregate event
@@ -16,11 +16,11 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from nicapedia.config import Settings
-from nicapedia.control import ControlPlane
-from nicapedia.index import calculate_vault_digest, search_index
-from nicapedia.service import NicapediaService
-from nicapedia.vault import load_vault
+from personal_canon.config import Settings
+from personal_canon.control import ControlPlane
+from personal_canon.index import calculate_vault_digest, search_index
+from personal_canon.service import PersonalCanonService
+from personal_canon.vault import load_vault
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE_VAULT = ROOT / "examples" / "fictional-vault"
@@ -97,7 +97,7 @@ def _run(base: Path) -> dict[str, object]:
         maximum_results=5,
         include_provenance=True,
     )
-    service = NicapediaService(settings, control=control)
+    service = PersonalCanonService(settings, control=control)
     service.rebuild_index()
 
     allowed = service.query(
@@ -258,7 +258,7 @@ def _run(base: Path) -> dict[str, object]:
 
 def main() -> int:
     try:
-        with tempfile.TemporaryDirectory(prefix="nicapedia-acceptance-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="personal-canon-acceptance-") as temporary:
             result = _run(Path(temporary))
     except Exception as exc:
         print(json.dumps({"status": "failed", "error": type(exc).__name__}))

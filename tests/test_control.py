@@ -8,15 +8,16 @@ from pathlib import Path
 
 import pytest
 
-from nicapedia.audit import digest_query
-from nicapedia.control import (
+from personal_canon.audit import digest_query
+from personal_canon.control import (
+    APPLICATION_ID,
     SCHEMA_VERSION,
     ControlPlane,
     ProposalAuthorizationError,
     ProposalStateError,
     SchemaVersionError,
 )
-from nicapedia.policy import PolicyConflictError, PolicyError
+from personal_canon.policy import PolicyConflictError, PolicyError
 
 
 def make_control(tmp_path: Path) -> tuple[ControlPlane, Path]:
@@ -49,12 +50,24 @@ def test_schema_version_and_future_schema_refusal(tmp_path: Path) -> None:
     assert control.schema_version == SCHEMA_VERSION
     with sqlite3.connect(database) as connection:
         assert connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+        assert connection.execute("PRAGMA application_id").fetchone()[0] == APPLICATION_ID
 
     future_database = tmp_path / "future.db"
     with sqlite3.connect(future_database) as connection:
         connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION + 1}")
     with pytest.raises(SchemaVersionError, match="incompatible"):
         ControlPlane(future_database)
+
+
+def test_control_database_with_another_application_identity_fails_closed(
+    tmp_path: Path,
+) -> None:
+    _control, database = make_control(tmp_path)
+    with sqlite3.connect(database) as connection:
+        connection.execute("PRAGMA application_id = 1")
+
+    with pytest.raises(SchemaVersionError, match="identity is incompatible"):
+        ControlPlane(database)
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX mode-bit behavior")
@@ -76,6 +89,7 @@ def test_project_registration_is_stable_and_token_is_returned_once(
 
     assert first.created is True
     assert first.gateway_token is not None
+    assert first.gateway_token.startswith("pcn_")
     assert first.project.project_id.startswith("prj_")
     assert second.created is False
     assert second.project.project_id == first.project.project_id
@@ -397,7 +411,7 @@ def test_list_proposals_filters_latest_status_before_order_and_limit(
             timestamp_base + timedelta(microseconds=timestamp_counter)
         ).isoformat(timespec="microseconds").replace("+00:00", "Z")
 
-    monkeypatch.setattr("nicapedia.control.utc_now", ordered_timestamp)
+    monkeypatch.setattr("personal_canon.control.utc_now", ordered_timestamp)
 
     def submit(label: str):
         return control.submit_proposal(

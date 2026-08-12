@@ -11,8 +11,8 @@ htmlcov/
 build/
 dist/
 
-# Nicapedia private/control-plane data (must live outside this repository)
-.nicapedia-runtime/
+# Personal Canon private/control-plane data (must live outside this repository)
+.personal-canon-runtime/
 runtime/
 private-vault/
 *.sqlite
@@ -28,7 +28,7 @@ private-vault/
 .env
 
 # Generated local bridge credentials are forbidden; descriptors are non-secret.
-.nicapedia/credentials*
+.personal-canon/credentials*
 
 # Editor and OS noise
 .DS_Store

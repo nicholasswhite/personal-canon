@@ -11,16 +11,16 @@ from pathlib import Path
 
 import yaml
 
-from nicapedia.errors import (
+from personal_canon.errors import (
     DuplicateIdentifierError,
     StaleRevisionError,
     VaultError,
     VaultValidationError,
 )
-from nicapedia.models import Claim, VaultPage
-from nicapedia.vault.parser import canonical_page_revision, parse_page
-from nicapedia.vault.traversal import resolve_vault_path
-from nicapedia.vault.validator import (
+from personal_canon.models import Claim, VaultPage
+from personal_canon.vault.parser import canonical_page_revision, parse_page
+from personal_canon.vault.traversal import resolve_vault_path
+from personal_canon.vault.validator import (
     DEFAULT_LIMITS,
     ValidationLimits,
     page_to_mapping,

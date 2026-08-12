@@ -9,12 +9,12 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import NoReturn, TextIO, cast
 
-from nicapedia.config import default_runtime_dir, load_settings
-from nicapedia.errors import NicapediaError
-from nicapedia.paths import canonical_path
-from nicapedia.serialization import to_jsonable
-from nicapedia.service import (
-    NicapediaService,
+from personal_canon.config import default_runtime_dir, load_settings
+from personal_canon.errors import PersonalCanonError
+from personal_canon.paths import canonical_path
+from personal_canon.serialization import to_jsonable
+from personal_canon.service import (
+    PersonalCanonService,
     ProjectAuthenticationError,
     ProposalPermissionError,
     ProposalValidationError,
@@ -36,13 +36,13 @@ class _RestrictedArgumentParser(argparse.ArgumentParser):
 
 def build_parser() -> argparse.ArgumentParser:
     parser = _RestrictedArgumentParser(
-        prog="nicapedia-project",
+        prog="personal-canon-project",
         description="Restricted project access to scoped queries and proposals.",
     )
     parser.add_argument(
         "--runtime",
         type=Path,
-        help="External Nicapedia runtime directory.",
+        help="External Personal Canon runtime directory.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -97,7 +97,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (ProposalValidationError, ValueError, TypeError, OSError, UnicodeError):
         _write_error("invalid_request", "Request was not accepted.")
         return 1
-    except NicapediaError:
+    except PersonalCanonError:
         _write_error("request_failed", "Request failed.")
         return 1
     except Exception:
@@ -110,10 +110,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
-def _service(arguments: argparse.Namespace) -> NicapediaService:
+def _service(arguments: argparse.Namespace) -> PersonalCanonService:
     runtime = cast(Path | None, arguments.runtime)
     runtime_path = canonical_path(runtime or default_runtime_dir())
-    return NicapediaService(load_settings(runtime_path))
+    return PersonalCanonService(load_settings(runtime_path))
 
 
 def _project_root(arguments: argparse.Namespace) -> Path:

@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
 
-from nicapedia.errors import NicapediaError
+from personal_canon.errors import PersonalCanonError
 
 from .schema import INDEX_SCHEMA_VERSION, SENSITIVITY_RANKS, assert_current_schema
 
@@ -23,7 +23,7 @@ _MAX_POLICY_SCOPES = 128
 _MAX_RESULTS = 100
 
 
-class IndexSearchError(NicapediaError):
+class IndexSearchError(PersonalCanonError):
     """The derived index could not be searched safely."""
 
 

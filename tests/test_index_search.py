@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from nicapedia.index import (
+from personal_canon.index import (
     InvalidSearchRequest,
     StaleIndexError,
     rebuild_index,
     search_index,
 )
-from nicapedia.models import (
+from personal_canon.models import (
     Claim,
     ClaimKind,
     ClaimStatus,

@@ -1,9 +1,10 @@
 # Verification record
 
-Final local verification was performed on 2026-08-12 from branch `main`. This
-record intentionally omits user-specific paths, credentials, query bodies, and
-temporary project IDs. The current commit identifier is derived at handoff time
-with Git and is not embedded in documentation.
+Renamed-tree verification was performed on 2026-08-12 before the intentional
+rename commit. This record intentionally omits user-specific paths,
+credentials, query bodies, and temporary project IDs. A clean-clone run from
+the committed rename is required before publication and will replace this
+paragraph in the verification follow-up commit.
 
 ## Verified environment
 
@@ -23,7 +24,7 @@ root was a new system-temporary directory outside the engine, vault examples,
 and any project workspace.
 
 ```powershell
-$VerifyRoot = Join-Path ([IO.Path]::GetTempPath()) "nicapedia-release-20260812"
+$VerifyRoot = Join-Path ([IO.Path]::GetTempPath()) "personal-canon-release-20260812"
 Test-Path -LiteralPath $VerifyRoot
 New-Item -ItemType Directory -Path $VerifyRoot | Out-Null
 py -3.12 -m venv (Join-Path $VerifyRoot "venv")
@@ -52,8 +53,8 @@ Results:
 
 Results:
 
-- pytest: `117 passed, 2 skipped`;
-- branch-aware coverage: `82%` across 3,364 statements;
+- pytest: `131 passed, 2 skipped`;
+- branch-aware coverage: `82%` across 3,372 statements;
 - Ruff: `All checks passed`;
 - mypy strict mode: `Success: no issues found in 26 source files`.
 
@@ -67,13 +68,12 @@ the configured pip index.
 
 ## Clean-clone reproduction
 
-After the implementation commit, a second new temporary checkout and a second
-new external virtual environment were created. The path-neutral equivalent of
-the executed PowerShell transcript is:
+After the rename commit, a second new temporary checkout and external virtual
+environment will run this path-neutral PowerShell sequence:
 
 ```powershell
-$CloneRoot = Join-Path ([IO.Path]::GetTempPath()) "nicapedia-clone-20260812"
-$CloneVenv = Join-Path ([IO.Path]::GetTempPath()) "nicapedia-clone-venv-20260812"
+$CloneRoot = Join-Path ([IO.Path]::GetTempPath()) "personal-canon-clone-20260812"
+$CloneVenv = Join-Path ([IO.Path]::GetTempPath()) "personal-canon-clone-venv-20260812"
 git clone --no-local (Get-Location) $CloneRoot
 py -3.12 -m venv $CloneVenv
 $ClonePython = Join-Path $CloneVenv "Scripts\python.exe"
@@ -92,11 +92,8 @@ Push-Location $CloneRoot
 Pop-Location
 ```
 
-The clone contained only committed files and began clean. Results reproduced
-the primary run: `117 passed, 2 skipped`; Ruff and strict mypy passed; the
-Alpha/Beta acceptance scenario passed; public hygiene inspected 68 files; and
-the 31-entry wheel and 69-entry source archive passed inspection. No local
-handoff or private deployment state was available in the clone.
+Definitive results from this sequence are intentionally pending the rename
+commit. Publication must not proceed until they are recorded here.
 
 ## End-to-end acceptance
 
@@ -141,19 +138,19 @@ allow, deny precedence, sensitivity ceilings, policy expiry/disable, and
 revocation; stale-index fail-closed behavior; minimized result scopes; proposal
 preauthorization and stale-write safety; append-only audit minimization;
 transport-denial auditing; loopback-only gateway binding; and detection of an
-interrupted cross-store proposal acceptance by `nicapedia doctor`.
+interrupted cross-store proposal acceptance by `personal-canon doctor`.
 
 ## Commands and package artifacts
 
 ```powershell
-& "$VerifyRoot\venv\Scripts\nicapedia.exe" --help
-& "$VerifyRoot\venv\Scripts\nicapedia-project.exe" --help
+& "$VerifyRoot\venv\Scripts\personal-canon.exe" --help
+& "$VerifyRoot\venv\Scripts\personal-canon-project.exe" --help
 & $Python -m build --outdir (Join-Path $VerifyRoot "dist-final") .
 & $Python scripts/inspect_release.py (Join-Path $VerifyRoot "dist-final")
 py -3.12 -m venv (Join-Path $VerifyRoot "wheel-venv")
 $WheelPython = Join-Path $VerifyRoot "wheel-venv\Scripts\python.exe"
 & $WheelPython -m pip install `
-  (Join-Path $VerifyRoot "dist-final\nicapedia-0.1.0-py3-none-any.whl")
+  (Join-Path $VerifyRoot "dist-final\personal_canon-0.1.0-py3-none-any.whl")
 & $WheelPython -m pip check
 ```
 
@@ -162,8 +159,8 @@ Results:
 - the owner CLI exposed setup, vault, index, registry/policy, directive, query,
   review, audit, doctor, and loopback gateway commands;
 - the restricted project CLI exposed only query and proposal submission;
-- `nicapedia-0.1.0.tar.gz` and
-  `nicapedia-0.1.0-py3-none-any.whl` built successfully;
+- `personal_canon-0.1.0.tar.gz` and
+  `personal_canon-0.1.0-py3-none-any.whl` built successfully;
 - archive inspection rejected unsafe paths by policy and confirmed that the
   31-entry wheel and 69-entry source archive contained no local handoff,
   runtime, vault, database, sidecar, token, secret, or path-traversal entry.
@@ -176,26 +173,25 @@ Results:
 & $Python scripts/public_hygiene.py
 git diff --check
 git check-ignore -v _handoff/HANDOFF.md `
-  nicapedia-codex-handoff-2026-08-12.zip `
   control.sqlite3 control.sqlite3-wal index.sqlite3-shm
 git status --short --ignored
 ```
 
 The hygiene scan passed with owner-specific forbidden terms supplied through
-`NICAPEDIA_FORBIDDEN_TERMS` (the terms are intentionally not recorded here).
-It inspected 68 public files. Git ignore checks matched the local handoff,
-loose handoff archive, databases,
+`PERSONAL_CANON_FORBIDDEN_TERMS` (the terms are intentionally not recorded here).
+It inspected the tracked and prospective renamed tree. Git ignore checks
+matched the local handoff, loose handoff artifacts, databases,
 WAL/SHM sidecars, caches, and virtual environments. No generated runtime,
 vault, credential, token, database, index, audit, build output, or handoff file
 is tracked. Every tracked example is explicitly fictional.
 
-GitHub Actions is configured for Ubuntu and Windows on Python 3.11 and 3.13 and
+GitHub Actions is configured for Ubuntu and Windows on Python 3.11 through 3.14 and
 runs tests, Ruff, mypy, source hygiene, package build, and artifact inspection.
-No remote workflow was run and nothing was pushed during this implementation.
+The remote workflow is checked separately after publication.
 
 ## Security limitation verified, not eliminated
 
-Nicapedia is a least-privilege gateway for cooperative local projects, not a
+Personal Canon is a least-privilege gateway for cooperative local projects, not a
 sandbox against hostile code running as the same OS user. Markdown, the index,
 and control SQLite cannot commit in one cross-store transaction. Exceptions
 are rolled back; a process/power interruption at the remaining boundary is

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from nicapedia.vault.parser import (
+from personal_canon.vault.parser import (
     canonical_page_revision,
     load_vault,
     normalize_page_text,
@@ -13,14 +13,14 @@ from nicapedia.vault.parser import (
     parse_source_text,
     parse_sources,
 )
-from nicapedia.vault.traversal import (
+from personal_canon.vault.traversal import (
     canonical_vault_root,
     iter_source_files,
     iter_vault_files,
     iter_vault_pages,
     resolve_vault_path,
 )
-from nicapedia.vault.validator import (
+from personal_canon.vault.validator import (
     DEFAULT_LIMITS,
     ValidationLimits,
     claim_from_mapping,
@@ -35,7 +35,7 @@ from nicapedia.vault.validator import (
     validate_scope,
     validate_vault,
 )
-from nicapedia.vault.writer import (
+from personal_canon.vault.writer import (
     append_claim,
     append_claim_atomic,
     atomic_rewrite_page,

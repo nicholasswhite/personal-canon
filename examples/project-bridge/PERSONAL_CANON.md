@@ -1,7 +1,7 @@
-# Nicapedia Knowledge Directive
+# Personal Canon Knowledge Directive
 
 This fictional project may request narrowly relevant context from an owner's
-running Nicapedia instance. The authoritative policy lives in Nicapedia's
+running Personal Canon instance. The authoritative policy lives in Personal Canon's
 external runtime directory; editing this document cannot grant access.
 
 Illustrative allowed scopes:

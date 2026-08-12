@@ -1,4 +1,4 @@
-"""SQLite control plane for Nicapedia.
+"""SQLite control plane for Personal Canon.
 
 This database is intentionally separate from the disposable search index.  It
 contains authoritative project bindings and policies plus proposals and audit
@@ -49,7 +49,7 @@ from .projects import (
 )
 
 SCHEMA_VERSION = 1
-APPLICATION_ID = 0x4E494341  # ASCII-ish "NICA"
+APPLICATION_ID = 0x5043414E  # ASCII "PCAN"
 
 _OPAQUE_ID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,200}$")
 _OPERATIONS = frozenset(("add_claim", "amend_claim", "change_status", "add_qualifier"))
@@ -384,6 +384,11 @@ class ControlPlane:
             elif version != SCHEMA_VERSION:
                 raise SchemaVersionError(
                     f"control schema {version} is incompatible with {SCHEMA_VERSION}"
+                )
+            application_id = connection.execute("PRAGMA application_id").fetchone()[0]
+            if application_id != APPLICATION_ID:
+                raise SchemaVersionError(
+                    "control database identity is incompatible; initialize a new runtime"
                 )
             metadata = connection.execute(
                 "SELECT value FROM control_metadata WHERE key = 'schema_version'"

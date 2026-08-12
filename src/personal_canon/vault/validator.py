@@ -15,12 +15,12 @@ from enum import Enum
 from pathlib import Path
 from typing import TypeVar
 
-from nicapedia.errors import (
+from personal_canon.errors import (
     DuplicateIdentifierError,
     UnsupportedSchemaVersion,
     VaultValidationError,
 )
-from nicapedia.models import (
+from personal_canon.models import (
     SUPPORTED_SCHEMA_VERSION,
     Claim,
     ClaimKind,
@@ -871,8 +871,8 @@ def validate_vault(
 
     # Local imports avoid a parser/validator import cycle while keeping this
     # aggregate API convenient for index builders and diagnostics.
-    from nicapedia.vault.parser import parse_page, parse_source_file
-    from nicapedia.vault.traversal import (
+    from personal_canon.vault.parser import parse_page, parse_source_file
+    from personal_canon.vault.traversal import (
         canonical_vault_root,
         iter_source_files,
         iter_vault_pages,

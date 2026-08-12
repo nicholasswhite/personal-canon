@@ -3,13 +3,13 @@ requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [project]
-name = "nicapedia"
+name = "personal-canon"
 version = "0.1.0"
 description = "Local-first, policy-scoped personal context gateway"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
-authors = [{ name = "Nicapedia contributors" }]
+authors = [{ name = "Personal Canon contributors" }]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
@@ -33,19 +33,22 @@ dev = [
 ]
 
 [project.scripts]
-nicapedia = "nicapedia.cli:main"
-nicapedia-project = "nicapedia.project_cli:main"
+personal-canon = "personal_canon.cli:main"
+personal-canon-project = "personal_canon.project_cli:main"
+
+[project.urls]
+Repository = "https://github.com/nicholasswhite/personal-canon"
 
 [tool.hatch.build]
 exclude = [
   "/_handoff/**",
-  "/nicapedia-codex-handoff-2026-08-12.zip",
-  "/nicapedia-codex-pickup-prompt.md",
-  "/nicapedia-project-handoff.md",
+  "/*-codex-handoff-*.zip",
+  "/*-codex-pickup-prompt.md",
+  "/*-project-handoff.md",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/nicapedia"]
+packages = ["src/personal_canon"]
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-config --strict-markers"
@@ -61,12 +64,12 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
-packages = ["nicapedia"]
+packages = ["personal_canon"]
 warn_unused_configs = true
 
 [tool.coverage.run]
 branch = true
-source = ["nicapedia"]
+source = ["personal_canon"]
 
 [tool.coverage.report]
 show_missing = true

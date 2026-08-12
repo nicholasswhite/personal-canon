@@ -6,19 +6,19 @@ from typing import Any
 
 import pytest
 
-import nicapedia.service as service_module
-from nicapedia.config import Settings
-from nicapedia.control import ControlPlane
-from nicapedia.models import ClaimStatus
-from nicapedia.service import (
-    NicapediaService,
+import personal_canon.service as service_module
+from personal_canon.config import Settings
+from personal_canon.control import ControlPlane
+from personal_canon.models import ClaimStatus
+from personal_canon.service import (
+    PersonalCanonService,
     ProjectAuthenticationError,
     ProposalApplicationError,
     ProposalPermissionError,
     ProposalValidationError,
     QueryValidationError,
 )
-from nicapedia.vault import load_vault
+from personal_canon.vault import load_vault
 
 EXAMPLE_VAULT = Path(__file__).parents[1] / "examples" / "fictional-vault"
 
@@ -34,7 +34,7 @@ def _service(
     deny_scopes: tuple[str, ...] = (),
     proposal_scopes: tuple[str, ...] = ("projects.orbit-atlas",),
     include_provenance: bool = True,
-) -> tuple[NicapediaService, Path, str, str]:
+) -> tuple[PersonalCanonService, Path, str, str]:
     vault = tmp_path / "vault"
     runtime = tmp_path / "runtime"
     project_root = tmp_path / "project"
@@ -54,7 +54,7 @@ def _service(
         maximum_results=20,
         include_provenance=include_provenance,
     )
-    service = NicapediaService(settings, control=control)
+    service = PersonalCanonService(settings, control=control)
     service.rebuild_index()
     return service, project_root, registration.gateway_token, registration.project.project_id
 
@@ -75,7 +75,7 @@ def _candidate(
     }
 
 
-def _orbit_page(service: NicapediaService):
+def _orbit_page(service: PersonalCanonService):
     return next(
         page
         for page in load_vault(service.vault_path).pages
@@ -84,7 +84,7 @@ def _orbit_page(service: NicapediaService):
 
 
 def _submit(
-    service: NicapediaService,
+    service: PersonalCanonService,
     token: str,
     *,
     candidate: dict[str, Any] | None = None,

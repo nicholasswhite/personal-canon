@@ -49,6 +49,6 @@ def discover_engine_root(start: str | Path | None = None) -> Path | None:
     if candidate.is_file():
         candidate = candidate.parent
     for parent in (candidate, *candidate.parents):
-        if (parent / "pyproject.toml").is_file() and (parent / "src" / "nicapedia").is_dir():
+        if (parent / "pyproject.toml").is_file() and (parent / "src" / "personal_canon").is_dir():
             return parent
     return None

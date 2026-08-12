@@ -5,14 +5,14 @@ from pathlib import Path
 
 import pytest
 
-from nicapedia.errors import (
+from personal_canon.errors import (
     DuplicateIdentifierError,
     UnsupportedSchemaVersion,
     VaultParseError,
     VaultValidationError,
 )
-from nicapedia.models import ClaimKind, Confidence, Sensitivity
-from nicapedia.vault import (
+from personal_canon.models import ClaimKind, Confidence, Sensitivity
+from personal_canon.vault import (
     ValidationLimits,
     canonical_page_revision,
     load_vault,

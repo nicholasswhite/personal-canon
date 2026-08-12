@@ -1,8 +1,8 @@
-# Nicapedia repository handoff
+# Personal Canon repository handoff
 
-Updated 2026-08-12 from the live `main` branch after local verification. The
-current commit identifier is deliberately not hard-coded; derive it with
-`git log -1 --oneline` and confirm the tree with `git status --short --branch`.
+Updated 2026-08-12 from the renamed source tree. The current branch and commit
+identifier are deliberately not hard-coded; derive them with `git branch
+--show-current`, `git log -1 --oneline`, and `git status --short --branch`.
 
 ## Current state
 
@@ -12,12 +12,11 @@ examples, documentation, CI, and release tooling. The original local handoff
 and its three loose artifacts remain excluded through `.git/info/exclude` and
 the build configuration; they are neither source inputs nor release content.
 
-Final local gates are recorded in `VERIFICATION.md`: 117 tests passed with two
+Local gates are recorded in `VERIFICATION.md`: 131 tests passed with two
 platform-appropriate skips, strict mypy and Ruff passed, branch-aware coverage
-was 82%, the fictional Alpha/Beta acceptance scenario passed, and both release
-archives passed privacy/runtime-path inspection. A separate fresh clone and
-fresh external Python 3.12 environment reproduced the complete gates without
-the local handoff or any private deployment state.
+was 82%, the fictional Alpha/Beta acceptance scenario passed, and both renamed
+release archives passed privacy/runtime-path inspection. The final verification
+commit must add clean-clone evidence before publication.
 
 ## Implemented architecture
 
@@ -32,9 +31,9 @@ the local handoff or any private deployment state.
   proposals/reviews, and fixed-schema append-only minimized audit events.
 - Service boundary that alone composes identity, policy, search, proposals,
   canonical writes, index refresh, rollback, recovery backups, and auditing.
-- Trusted owner/admin `nicapedia` CLI plus restricted `nicapedia-project` CLI
+- Trusted owner/admin `personal-canon` CLI plus restricted `personal-canon-project` CLI
   for query and proposal submission only.
-- Generated `NICAPEDIA.md` and non-secret client descriptor; neither is trusted
+- Generated `PERSONAL_CANON.md` and non-secret client descriptor; neither is trusted
   as policy or contains a credential.
 - Optional standard-library HTTP gateway with strict JSON and size limits,
   bearer authentication, generic errors, transport-denial auditing, no admin
@@ -53,7 +52,7 @@ the local handoff or any private deployment state.
    source hygiene, build, and artifact inspection exactly as recorded.
 4. Keep every real vault and runtime physically outside this checkout. Never
    copy a token into a descriptor, directive, command transcript, or Git.
-5. Run `nicapedia doctor` before proposal review and backup operations.
+5. Run `personal-canon doctor` before proposal review and backup operations.
 
 ## Known boundary and recovery
 
@@ -62,7 +61,7 @@ and canonical control SQLite. They cannot share one atomic transaction.
 Ordinary failures restore the exact pre-write page and rebuild or remove the
 index. A process/power interruption after the page/index update but before the
 review transaction can leave a candidate canonical while its proposal remains
-open. `nicapedia doctor` detects that evidence without returning paths or claim
+open. `personal-canon doctor` detects that evidence without returning paths or claim
 text. The MVP requires the owner to stop access, restore the proposal's exact
 `.md` backup from the external runtime recovery directory, rebuild the index,
 and rerun `doctor` before retrying. Automatic journal reconciliation is
@@ -79,7 +78,12 @@ deferred.
   voice/avatar features, GUI, and incremental indexing;
 - sealed one-time interactive grants.
 
-Publication is also deferred. Before any push or public release, the owner must
-review the project name/description, MIT license choice, dependency licenses and
-advisories, full Git history, and `docs/public-release-checklist.md`, then give
-explicit approval. This task created local Git history only and did not push.
+The owner approved the Personal Canon name and public GitHub publication. The
+intended repository is `https://github.com/nicholasswhite/personal-canon` under
+the intentionally public account identity recorded in package metadata. The
+public-repository push is authorized after the committed clean-clone gates pass;
+package registries, tags, and GitHub Releases remain outside this authorization.
+
+Version 0.1 is a clean pre-release identity transition. Earlier development
+runtime databases and gateway tokens are intentionally unsupported; initialize
+a new runtime and re-register projects.

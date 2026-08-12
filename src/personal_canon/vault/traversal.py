@@ -7,7 +7,7 @@ import stat
 from collections.abc import Iterator
 from pathlib import Path
 
-from nicapedia.errors import VaultPathError
+from personal_canon.errors import VaultPathError
 
 SOURCE_FILENAMES = frozenset({"sources.yaml", "sources.yml"})
 

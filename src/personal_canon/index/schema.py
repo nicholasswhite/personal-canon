@@ -1,4 +1,4 @@
-"""SQLite schema for Nicapedia's disposable search index.
+"""SQLite schema for Personal Canon's disposable search index.
 
 Only knowledge derived from the canonical Markdown vault belongs in this
 database.  Project registrations, policies, proposals, and audit records are
@@ -11,7 +11,7 @@ import sqlite3
 from types import MappingProxyType
 
 INDEX_SCHEMA_VERSION = 1
-INDEX_APPLICATION_ID = 0x4E494341  # ASCII "NICA"
+INDEX_APPLICATION_ID = 0x5043414E  # ASCII "PCAN"
 
 SENSITIVITY_RANKS = MappingProxyType(
     {
@@ -110,3 +110,7 @@ def assert_current_schema(connection: sqlite3.Connection) -> None:
             f"index schema {actual} is not supported; rebuild schema "
             f"{INDEX_SCHEMA_VERSION}"
         )
+    row = connection.execute("PRAGMA application_id").fetchone()
+    application_id = int(row[0]) if row is not None else 0
+    if application_id != INDEX_APPLICATION_ID:
+        raise ValueError("index identity is not supported; rebuild the index")

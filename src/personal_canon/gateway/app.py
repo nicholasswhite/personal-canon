@@ -1,4 +1,4 @@
-"""Small, loopback-only HTTP adapter for the Nicapedia service layer."""
+"""Small, loopback-only HTTP adapter for the Personal Canon service layer."""
 
 from __future__ import annotations
 
@@ -203,7 +203,7 @@ def _required_text(
 
 class _GatewayHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "NicapediaGateway/1"
+    server_version = "PersonalCanonGateway/1"
     sys_version = ""
 
     @property
@@ -475,7 +475,7 @@ class _GatewayHandler(BaseHTTPRequestHandler):
             compatible = _json_compatible(payload)
             encoded = json.dumps(compatible, separators=(",", ":")).encode("utf-8")
             self.send_response(status)
-            self.send_header("WWW-Authenticate", 'Bearer realm="nicapedia"')
+            self.send_header("WWW-Authenticate", 'Bearer realm="personal-canon"')
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(encoded)))
             self.send_header("Cache-Control", "no-store")

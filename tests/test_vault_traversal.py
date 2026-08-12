@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from nicapedia.errors import VaultPathError
-from nicapedia.vault import iter_vault_pages, resolve_vault_path
+from personal_canon.errors import VaultPathError
+from personal_canon.vault import iter_vault_pages, resolve_vault_path
 
 
 def test_nested_pages_succeed_and_readme_is_ignored(tmp_path: Path) -> None:

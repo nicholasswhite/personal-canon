@@ -9,10 +9,10 @@ from typing import Any
 
 import pytest
 
-import nicapedia.project_cli as project_cli
-from nicapedia.config import Settings
-from nicapedia.control import ControlPlane
-from nicapedia.service import NicapediaService
+import personal_canon.project_cli as project_cli
+from personal_canon.config import Settings
+from personal_canon.control import ControlPlane
+from personal_canon.service import PersonalCanonService
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,7 +32,7 @@ def environment(tmp_path: Path) -> ProjectEnvironment:
     settings = Settings(vault, runtime)
     settings.save(engine_root=tmp_path / "unrelated-engine")
     control = ControlPlane(settings.control_db)
-    NicapediaService(settings, control=control).rebuild_index()
+    PersonalCanonService(settings, control=control).rebuild_index()
     project_root = tmp_path / "project-alpha"
     project_root.mkdir()
     registration = control.register_project(
@@ -246,7 +246,7 @@ def test_unregistered_root_is_generic_and_does_not_trust_descriptor(
 ) -> None:
     fixture = environment(tmp_path)
     forged_root = tmp_path / "forged-project"
-    descriptor = forged_root / ".nicapedia" / "project.toml"
+    descriptor = forged_root / ".personal-canon" / "project.toml"
     descriptor.parent.mkdir(parents=True)
     descriptor.write_text(
         f'schema_version = 1\nproject_id = "{fixture.project_id}"\n',
@@ -276,4 +276,4 @@ def test_pyproject_registers_only_the_restricted_entrypoint_name() -> None:
     with pyproject.open("rb") as stream:
         scripts = tomllib.load(stream)["project"]["scripts"]
 
-    assert scripts["nicapedia-project"] == "nicapedia.project_cli:main"
+    assert scripts["personal-canon-project"] == "personal_canon.project_cli:main"

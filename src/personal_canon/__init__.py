@@ -1,4 +1,4 @@
-"""Nicapedia: a local-first, policy-scoped personal context gateway."""
+"""Personal Canon: a local-first, policy-scoped personal context gateway."""
 
 from __future__ import annotations
 

@@ -5,8 +5,10 @@ approve the name, description, MIT license, and publication action.
 
 - [ ] Run the complete clean-environment commands in `VERIFICATION.md`.
 - [ ] Confirm tests, Ruff, mypy, package build, and the fictional end-to-end demo pass.
-- [ ] Run `scripts/public_hygiene.py` with `NICAPEDIA_FORBIDDEN_TERMS` populated
-      with owner names, private paths, project codenames, and known identifiers.
+- [ ] Run `scripts/public_hygiene.py` with `PERSONAL_CANON_FORBIDDEN_TERMS` populated
+      with private owner names, private paths, project codenames, and known
+      identifiers. The public GitHub account and repository URL are intentional
+      release metadata and are excluded from that private-term list.
 - [ ] Inspect `git status`, `git ls-files`, staged diff, every branch/tag, and the
       complete Git history for personal data and secrets.
 - [ ] Confirm no vault, control/index database, audit data, proposal data, token,

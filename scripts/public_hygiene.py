@@ -1,6 +1,6 @@
 """Fail if the distributable tree contains common private/runtime artifacts.
 
-Set NICAPEDIA_FORBIDDEN_TERMS to a semicolon-separated list of owner-specific
+Set PERSONAL_CANON_FORBIDDEN_TERMS to a semicolon-separated list of owner-specific
 names, paths, or identifiers before a public release. Values are never printed.
 """
 
@@ -13,7 +13,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BLOCKED_PARTS = {"_handoff", ".venv", "__pycache__", ".pytest_cache", ".mypy_cache"}
+BLOCKED_PARTS = {
+    "_handoff",
+    ".personal-canon-runtime",
+    ".venv",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    "private-vault",
+    "runtime",
+}
 BLOCKED_SUFFIXES = {
     ".db",
     ".sqlite",
@@ -51,23 +60,36 @@ def candidate_files() -> list[Path]:
     return [ROOT / item.decode("utf-8") for item in output.split(b"\0") if item]
 
 
+def blocked_path_reason(relative: Path) -> str | None:
+    """Return a privacy reason for a path that must never be published."""
+
+    folded_parts = tuple(part.casefold() for part in relative.parts)
+    if any(part in BLOCKED_PARTS for part in folded_parts):
+        return "blocked path"
+    if any(
+        part == ".personal-canon" and folded_parts[index + 1].startswith("credentials")
+        for index, part in enumerate(folded_parts[:-1])
+    ):
+        return "generated bridge credential"
+    if relative.suffix.casefold() in BLOCKED_SUFFIXES:
+        return "runtime/secret suffix"
+    if relative.name.casefold().endswith(BLOCKED_DATABASE_SIDECARS):
+        return "database sidecar"
+    return None
+
+
 def main() -> int:
     failures: list[str] = []
     private_terms = [
         value.casefold()
-        for value in os.environ.get("NICAPEDIA_FORBIDDEN_TERMS", "").split(";")
+        for value in os.environ.get("PERSONAL_CANON_FORBIDDEN_TERMS", "").split(";")
         if value.strip()
     ]
     for path in candidate_files():
         relative = path.relative_to(ROOT)
-        if any(part in BLOCKED_PARTS for part in relative.parts):
-            failures.append(f"blocked path: {relative}")
-            continue
-        if path.suffix.casefold() in BLOCKED_SUFFIXES:
-            failures.append(f"runtime/secret suffix: {relative}")
-            continue
-        if path.name.casefold().endswith(BLOCKED_DATABASE_SIDECARS):
-            failures.append(f"database sidecar: {relative}")
+        blocked_reason = blocked_path_reason(relative)
+        if blocked_reason is not None:
+            failures.append(f"{blocked_reason}: {relative}")
             continue
         if not path.is_file() or path.suffix.casefold() not in TEXT_SUFFIXES:
             continue

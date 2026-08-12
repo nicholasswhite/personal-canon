@@ -7,11 +7,11 @@ from typing import Any
 
 import pytest
 
-import nicapedia.cli as cli
-from nicapedia.config import load_settings
-from nicapedia.control import ControlPlane
-from nicapedia.service import NicapediaService, ProposalApplicationError
-from nicapedia.vault import load_vault
+import personal_canon.cli as cli
+from personal_canon.config import load_settings
+from personal_canon.control import ControlPlane
+from personal_canon.service import PersonalCanonService, ProposalApplicationError
+from personal_canon.vault import load_vault
 
 
 def invoke(
@@ -339,7 +339,7 @@ def test_registered_root_queries_but_forged_descriptor_cannot_impersonate(
     ]
 
     beta = tmp_path / "project-beta"
-    descriptor = beta / ".nicapedia" / "project.toml"
+    descriptor = beta / ".personal-canon" / "project.toml"
     descriptor.parent.mkdir(parents=True)
     descriptor.write_text(
         f'schema_version = 1\nproject_id = "{project_id}"\n', encoding="utf-8"
@@ -473,15 +473,15 @@ def test_project_admin_and_directive_destination_checks(
     )
     assert code == 1
     assert error["error"]["code"] == "permission_error"
-    assert not (other / "NICAPEDIA.md").exists()
+    assert not (other / "PERSONAL_CANON.md").exists()
 
     code, generated = invoke(
         capsys, runtime, "directive", "generate", project_id
     )
     assert code == 0
     assert generated["action"] == "directive_generated"
-    assert (alpha / "NICAPEDIA.md").is_file()
-    with (alpha / ".nicapedia" / "project.toml").open("rb") as stream:
+    assert (alpha / "PERSONAL_CANON.md").is_file()
+    with (alpha / ".personal-canon" / "project.toml").open("rb") as stream:
         descriptor = tomllib.load(stream)
     assert set(descriptor) == {"schema_version", "project_id", "endpoint"}
 
@@ -586,7 +586,7 @@ def test_doctor_flags_interrupted_acceptance_after_canonical_write(
         ControlPlane, "review_proposal", interrupt_before_control_commit
     )
     with pytest.raises(SystemExit, match="fictional crash boundary"):
-        NicapediaService(load_settings(runtime)).review_proposal(
+        PersonalCanonService(load_settings(runtime)).review_proposal(
             proposal_id,
             status="accepted",
             reviewed_by="fictional-owner",
@@ -636,7 +636,7 @@ def test_doctor_does_not_flag_restored_pending_recovery_backup(
 
     monkeypatch.setattr(ControlPlane, "review_proposal", fail_control_commit)
     with pytest.raises(ProposalApplicationError, match="canonical bytes were restored"):
-        NicapediaService(load_settings(runtime)).review_proposal(
+        PersonalCanonService(load_settings(runtime)).review_proposal(
             proposal_id,
             status="accepted",
             reviewed_by="fictional-owner",

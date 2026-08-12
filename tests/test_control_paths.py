@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from nicapedia.projects import ProjectError, normalize_project_root
+from personal_canon.projects import ProjectError, normalize_project_root
 
 
 def test_windows_path_identity_normalizes_case_separators_and_dot_segments() -> None:

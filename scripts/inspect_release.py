@@ -12,14 +12,9 @@ BLOCKED_PARTS = {
     "_handoff",
     ".env",
     ".git",
-    ".nicapedia-runtime",
+    ".personal-canon-runtime",
     "private-vault",
     "runtime",
-}
-BLOCKED_NAMES = {
-    "nicapedia-codex-handoff-2026-08-12.zip",
-    "nicapedia-codex-pickup-prompt.md",
-    "nicapedia-project-handoff.md",
 }
 BLOCKED_SUFFIXES = {
     ".db",
@@ -51,7 +46,17 @@ def _unsafe_reason(name: str) -> str | None:
         return "unsafe archive path"
     if any(part in BLOCKED_PARTS for part in folded_parts):
         return "private/runtime path"
-    if path.name.casefold() in BLOCKED_NAMES:
+    if any(
+        part == ".personal-canon" and folded_parts[index + 1].startswith("credentials")
+        for index, part in enumerate(folded_parts[:-1])
+    ):
+        return "generated bridge credential"
+    folded_name = path.name.casefold()
+    if (
+        ("-codex-handoff-" in folded_name and folded_name.endswith(".zip"))
+        or folded_name.endswith("-codex-pickup-prompt.md")
+        or folded_name.endswith("-project-handoff.md")
+    ):
         return "local handoff artifact"
     if path.suffix.casefold() in BLOCKED_SUFFIXES:
         return "runtime/secret suffix"

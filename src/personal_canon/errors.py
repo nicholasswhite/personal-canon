@@ -9,11 +9,11 @@ from __future__ import annotations
 from pathlib import Path
 
 
-class NicapediaError(Exception):
-    """Base class for expected Nicapedia failures."""
+class PersonalCanonError(Exception):
+    """Base class for expected Personal Canon failures."""
 
 
-class VaultError(NicapediaError):
+class VaultError(PersonalCanonError):
     """Base class for vault parsing, validation, and mutation failures."""
 
 
